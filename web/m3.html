@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Steam 游戏生态地图 · 成员三成果</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/m3.css">
+  <script src="lib/d3.v7.min.js"></script>
+</head>
+<body>
+  <div id="appStatus" class="app-status" role="status" hidden></div>
+  <header class="topbar">
+    <h1>Steam 游戏生态地图 · 游戏群落与类型交叉</h1>
+    <div class="controls">
+      <label>类型 <select id="ctrlGenre"><option value="all">全部</option></select></label>
+      <label>价格上限 $<output id="ctrlPriceLbl">70</output> <input id="ctrlPrice" aria-label="价格上限" type="range" min="0" max="70" value="70"></label>
+      <label>起始年份 <output id="ctrlYearLbl">1997</output> <input id="ctrlYear" aria-label="起始年份" type="range" min="1997" max="2025" value="1997"></label>
+      <input id="ctrlSearch" aria-label="全局搜索游戏" placeholder="筛选游戏名…">
+      <button id="ctrlReset">重置筛选</button>
+      <a href="index.html" style="color:#cbd5e1">完整项目入口 ↗</a>
+    </div>
+  </header>
+  <main class="dashboard">
+    <section class="panel panel-wide"><h2>V1 游戏关系网络 · 从相似标签探索游戏群落</h2><div id="viewNetwork" class="view"></div></section>
+    <section class="panel panel-wide"><h2>V3 类型关系网络 · 从全量共现观察类型交叉</h2><div id="viewGenreNetwork" class="view"></div></section>
+  </main>
+  <script type="module" src="js/m3Demo.js"></script>
+</body>
+</html>

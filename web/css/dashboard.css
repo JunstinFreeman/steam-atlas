@@ -1,0 +1,114 @@
+/* style.css —— 全局样式与仪表盘布局（M1 维护，M4 统一视觉） */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Microsoft YaHei", sans-serif;
+  color: #1f2937;
+  background: #f1f5f9;
+}
+
+.topbar {
+  background: #0f172a;
+  color: #f8fafc;
+  padding: 10px 16px;
+}
+.topbar h1 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.controls select,
+.controls input[type="text"],
+.controls input#ctrlSearch {
+  font-size: 12.5px;
+  padding: 2px 6px;
+}
+.controls input#ctrlSearch {
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+}
+.controls button {
+  font-size: 12.5px;
+  padding: 3px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* 成员演示页入口（V1/V3、V2/V4/V6、V5 独立页） */
+.demo-links {
+  display: inline-flex;
+  gap: 12px;
+  margin-left: auto;
+}
+.demo-links a {
+  color: #cbd5e1;
+  text-decoration: none;
+  border-bottom: 1px dashed #64748b;
+}
+.demo-links a:hover {
+  color: #f8fafc;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  padding: 12px 16px;
+}
+.panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  min-width: 0;
+}
+.panel-wide {
+  grid-column: 1 / -1;
+}
+.panel h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+}
+.view {
+  width: 100%;
+  min-height: 200px;
+}
+
+/* 全局状态横幅（加载/错误提示，由 index.html 集成引导维护） */
+.app-status {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 13px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.35);
+  max-width: min(92vw, 720px);
+  text-align: center;
+}
+.app-status.is-error {
+  background: #b91c1c;
+  color: #fef2f2;
+}
+.app-status[hidden] {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .dashboard { grid-template-columns: 1fr; }
+}

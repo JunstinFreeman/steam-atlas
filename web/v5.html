@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>V5 多维属性平行坐标 · Steam 游戏生态地图</title>
+  <style>
+    :root {
+      --ink: #0f172a; --muted: #64748b; --line: #e2e8f0; --bg: #f1f5f9;
+      --blue: #0369a1; --accent: #0ea5e9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: #1f2937;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    header {
+      background: var(--ink); color: #f8fafc; padding: 16px 28px 14px;
+      display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px;
+    }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: .5px; }
+    header .sub { color: #94a3b8; font-size: 12.5px; line-height: 1.7; }
+    .tag {
+      display: inline-block; padding: 1px 8px; border: 1px solid #334155;
+      border-radius: 10px; color: #7dd3fc; font-size: 11px; margin-left: 6px;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 16px 20px 36px; }
+    .filters {
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center;
+      background: #fff; border: 1px solid var(--line); border-radius: 8px;
+      padding: 10px 14px; font-size: 12.5px; color: #334155;
+    }
+    .filters label { display: inline-flex; align-items: center; gap: 6px; }
+    .filters select, .filters input[type="text"] {
+      font-size: 12.5px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 5px;
+      background: #fff; color: #0f172a;
+    }
+    .filters input[type="range"] { width: 118px; }
+    .filters button {
+      font-size: 12.5px; padding: 4px 12px; border: 1px solid #cbd5e1;
+      border-radius: 5px; background: #fff; cursor: pointer;
+    }
+    .filters .spacer { flex: 1; }
+    .filters .visible {
+      font-variant-numeric: tabular-nums; color: var(--blue); font-weight: 700;
+    }
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 10px;
+      padding: 14px 16px; margin-top: 12px;
+    }
+    .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-bottom: 8px; }
+    .card-head h2 { margin: 0; font-size: 14px; color: #334155; }
+    .card-head .hint { font-size: 11px; color: var(--muted); }
+    .axes-bar {
+      display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+      font-size: 12px; color: #475569; padding: 8px 0 2px;
+      border-top: 1px dashed #e2e8f0; margin-top: 6px;
+    }
+    .axes-bar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .axes-bar select { font-size: 12px; padding: 1px 4px; border: 1px solid #cbd5e1; border-radius: 4px; }
+    .axes-bar button {
+      font-size: 12px; padding: 3px 10px; border: 1px solid #cbd5e1; border-radius: 5px;
+      background: #fff; cursor: pointer;
+    }
+    .axes-bar .right { margin-left: auto; display: flex; gap: 8px; }
+    #chart { width: 100%; }
+    .bottom { display: grid; grid-template-columns: 1.55fr 1fr; gap: 12px; margin-top: 12px; }
+    .stats { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+    .stats h2 { margin: 0 0 2px; font-size: 14px; color: #334155; }
+    .stats .sub { font-size: 11px; color: var(--muted); margin-bottom: 10px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .kpi { background: #f8fafc; border: 1px solid #eef2f7; border-radius: 8px; padding: 8px 10px; }
+    .kpi .k { font-size: 10.5px; color: var(--muted); }
+    .kpi .v { font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kpi .d { font-size: 10px; color: #94a3b8; }
+    .bars { margin-top: 12px; }
+    .bars .row { display: grid; grid-template-columns: 96px 1fr 52px; align-items: center; gap: 8px; margin: 5px 0; font-size: 11px; }
+    .bars .track { height: 9px; background: #f1f5f9; border-radius: 5px; overflow: hidden; }
+    .bars .fill { height: 100%; border-radius: 5px; }
+    .bars .num { text-align: right; color: #475569; font-variant-numeric: tabular-nums; }
+    .reading {
+      margin-top: 12px; padding: 10px 12px; background: #f0f9ff; border-left: 3px solid var(--accent);
+      border-radius: 4px; font-size: 12px; line-height: 1.8; color: #0c4a6e;
+    }
+    .reading strong { color: #075985; }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .detail { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+    .detail h2 { margin: 0 0 8px; font-size: 14px; color: #334155; }
+    .detail .empty { color: #94a3b8; font-size: 12px; line-height: 1.8; }
+    .detail .name { font-size: 15px; font-weight: 700; margin-bottom: 2px; }
+    .detail .genre { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 9px; color: #fff; margin-bottom: 8px; }
+    .detail .kv { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; border-bottom: 1px dotted #eef2f7; }
+    .detail .kv span { color: var(--muted); }
+    .detail .kv b { font-variant-numeric: tabular-nums; }
+    .notes { margin-top: 12px; font-size: 11px; color: #64748b; line-height: 1.9; }
+    .notes b { color: #334155; }
+    footer { color: #94a3b8; font-size: 11px; text-align: center; padding: 10px 0 24px; }
+    @media (max-width: 980px) {
+      .bottom { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <link rel="icon" href="data:,">
+  <script src="lib/d3.v7.min.js"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>V5 多维属性平行坐标<span class="tag">M5 · 交互分析</span></h1>
+      <div class="sub">Steam 游戏生态地图 · 2,420 款分层样本（11 类型 × 220 款，数据截至 2025-03）· 逐轴刷选联动</div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="filters">
+      <label>类型
+        <select id="fGenre">
+          <option value="all">全部</option>
+        </select>
+      </label>
+      <label>价格上限 <b id="fPriceLbl">70</b> 美元
+        <input id="fPrice" type="range" min="0" max="70" value="70" step="1">
+      </label>
+      <label>起始年份 <b id="fYearLbl">1997</b>
+        <input id="fYear" type="range" min="1997" max="2025" value="1997" step="1">
+      </label>
+      <input id="fSearch" type="text" placeholder="搜索游戏名…">
+      <button id="fReset" type="button">重置筛选</button>
+      <span class="spacer"></span>
+      <span>当前可见 <span class="visible" id="fCount">—</span> 款</span>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>多维属性分布与刷选</h2>
+        <span class="hint">在任一轴的灰色区间拖动即可刷选；多轴取交集。折线按主类型着色，悬停看数值，点击看档案。</span>
+      </div>
+      <div class="axes-bar">
+        <span>显示轴：</span>
+        <label><input type="checkbox" data-axis="year" checked> 年份</label>
+        <label><input type="checkbox" data-axis="price" checked> 价格</label>
+        <label><input type="checkbox" data-axis="pct_pos" checked> 好评率</label>
+        <label><input type="checkbox" data-axis="num_reviews" checked> 评论数</label>
+        <label><input type="checkbox" data-axis="owners_mid" checked> 拥有量</label>
+        <label><input type="checkbox" data-axis="playtime" checked> 时长</label>
+        <label><input type="checkbox" data-axis="peak_ccu"> 峰值在线</label>
+        <span style="width:8px"></span>
+        <label>轴顺序
+          <select id="fOrder">
+            <option value="default">默认</option>
+            <option value="rank">按类型可分性（η²）</option>
+          </select>
+        </label>
+        <label>色带
+          <select id="fColor">
+            <option value="genre">主类型</option>
+            <option value="rating">好评率</option>
+          </select>
+        </label>
+        <span class="right">
+          <button id="fClear" type="button">清除刷选</button>
+          <button id="fExport" type="button">导出当前清单</button>
+        </span>
+      </div>
+      <div id="chart"></div>
+    </div>
+
+    <div class="bottom">
+      <div class="stats">
+        <h2>刷选画像</h2>
+        <div class="sub" id="statSub">尚未刷选，下面展示当前可见样本的整体画像。</div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">样本数</div><div class="v" id="kCount">—</div><div class="d" id="kShare">—</div></div>
+          <div class="kpi"><div class="k">中位价格</div><div class="v" id="kPrice">—</div><div class="d" id="kPriceD">—</div></div>
+          <div class="kpi"><div class="k">免费占比</div><div class="v" id="kFree">—</div><div class="d">price = 0</div></div>
+          <div class="kpi"><div class="k">中位好评率</div><div class="v" id="kPct">—</div><div class="d" id="kPctD">—</div></div>
+          <div class="kpi"><div class="k">中位评论数</div><div class="v" id="kRev">—</div><div class="d" id="kRevD">—</div></div>
+          <div class="kpi"><div class="k">中位拥有量</div><div class="v" id="kOwn">—</div><div class="d">区间中值</div></div>
+        </div>
+        <div class="bars" id="genreBars"></div>
+        <div class="reading" id="reading">—</div>
+      </div>
+
+      <div class="side">
+        <div class="detail" id="detail">
+          <h2>游戏档案</h2>
+          <div class="empty">点击任意一条折线查看游戏详情。<br>折线断开处表示该维度缺失（好评率缺 274 款、时长缺 1,736 款）。</div>
+        </div>
+        <div class="stats">
+          <h2>读图提示</h2>
+          <div class="notes">
+            <b>纵向位置</b>：越高数值越大；价格用平方根刻度、评论/拥有量/时长用 log(1+x) 刻度，避免长尾把低值压成一条线。<br>
+            <b>刷选</b>：区间写回 <code>store.selection</code>，只做跨视图高亮，不改变全局筛选口径。<br>
+            <b>口径</b>：2,420 款为按主类型等配额的分层样本，结论用于类型间对比，不外推全量分布。
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>数据：Kaggle Steam Games Dataset 2025（清洗版，89,618 行）· 派生数据由 <code>02_clean_sample.py</code> 生成 · V5 由 <code>web/js/parallel.js</code> + <code>web/js/v5/parallelChart.js</code> 渲染</footer>
+  </div>
+
+  <script type="module">
+    import { createParallelChart, AXIS_DEFS, axisScores, GENRE_COLORS, fmtCompact } from './js/v5/parallelChart.js';
+
+    const DEFAULT_AXES = Object.values(AXIS_DEFS).filter((d) => d.defaultOn).map((d) => d.key);
+    const [nodes, attrs] = await Promise.all([
+      fetch('../data/network_nodes.json').then((r) => r.json()),
+      fetch('../data/game_attributes.json').then((r) => r.json()),
+    ]);
+    const attrById = new Map(attrs.map((a) => [a.id, a]));
+    const allRows = nodes.map((n) => {
+      const a = attrById.get(n.id) || {};
+      return {
+        id: n.id, name: n.name, genre: n.genre,
+        price: a.price, year: a.year, pct_pos: a.pct_pos,
+        num_reviews: a.num_reviews, owners_mid: a.owners_mid,
+        peak_ccu: a.peak_ccu, playtime: a.playtime,
+      };
+    });
+    console.info(`[V5] 载入 ${allRows.length} 款游戏 / ${attrs.length} 条属性`);
+
+    // ---------- 全局筛选（与 index.html 的 filters 同口径） ----------
+    const state = { genre: 'all', priceMax: 70, yearMin: 1997, search: '' };
+    const MIN_YEAR = 1997;
+    function visibleRows() {
+      const q = state.search.trim().toLowerCase();
+      return allRows.filter((r) => {
+        if (state.genre !== 'all' && r.genre !== state.genre) return false;
+        if (r.price == null || r.price > state.priceMax) return false;
+        if (r.year == null) { if (state.yearMin > MIN_YEAR) return false; }
+        else if (r.year < state.yearMin) return false;
+        if (q && !r.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+
+    // ---------- 类型下拉 ----------
+    const fGenre = document.getElementById('fGenre');
+    Object.keys(GENRE_COLORS).forEach((g) => {
+      const o = document.createElement('option');
+      o.value = g; o.textContent = g;
+      fGenre.appendChild(o);
+    });
+
+    // ---------- 图表 ----------
+    let currentRows = [];
+    let brushedIds = null;
+    let clickedId = null;
+
+    const chart = createParallelChart(document.getElementById('chart'), {
+      rows: [],
+      height: 520,
+      onBrush: (ids, meta) => {
+        brushedIds = meta && meta.n ? ids : null;
+        chart.setSelection(brushedIds || []);
+        updateStats();
+      },
+      onClick: (id) => { clickedId = id; showDetail(id); },
+      onLegendClick: (genre, active) => {
+        state.genre = active === genre ? 'all' : genre;
+        fGenre.value = state.genre;
+        refresh();
+      },
+    });
+
+    function currentAxes() {
+      const on = Array.from(document.querySelectorAll('[data-axis]')).filter((b) => b.checked).map((b) => b.dataset.axis);
+      return DEFAULT_AXES.filter((k) => on.includes(k)).concat(on.includes('peak_ccu') ? ['peak_ccu'] : []);
+    }
+
+    function refresh() {
+      currentRows = visibleRows();
+      document.getElementById('fCount').textContent = currentRows.length.toLocaleString();
+      document.getElementById('fPriceLbl').textContent = state.priceMax;
+      document.getElementById('fYearLbl').textContent = state.yearMin;
+      chart.setRows(currentRows);
+      chart.setActiveGenre(state.genre);
+      if (brushedIds) {
+        const keep = new Set(brushedIds);
+        brushedIds = currentRows.filter((r) => keep.has(r.id)).map((r) => r.id);
+        chart.setSelection(brushedIds);
+      }
+      updateStats();
+      if (clickedId) showDetail(clickedId);
+    }
+
+    // ---------- 统计 ----------
+    const median = (vals) => (vals.length ? d3.median(vals) : null);
+
+    function statsOf(rows) {
+      const prices = rows.map((r) => r.price).filter((v) => v != null);
+      const pcts = rows.map((r) => r.pct_pos).filter((v) => v != null);
+      const revs = rows.map((r) => r.num_reviews).filter((v) => v != null);
+      const owns = rows.map((r) => r.owners_mid).filter((v) => v != null);
+      const times = rows.map((r) => r.playtime).filter((v) => v != null);
+      return {
+        n: rows.length,
+        medianPrice: median(prices),
+        freeShare: rows.length ? rows.filter((r) => r.price === 0).length / rows.length : 0,
+        medianPct: median(pcts),
+        medianRev: median(revs),
+        medianOwn: median(owns),
+        medianTime: median(times),
+      };
+    }
+
+    function pctDelta(v, base) {
+      if (v == null || base == null || base === 0) return '';
+      const d = ((v - base) / base) * 100;
+      if (Math.abs(d) < 0.5) return '与可见整体持平';
+      return `${d >= 0 ? '+' : ''}${d.toFixed(0)}% vs 可见整体`;
+    }
+
+    function updateStats() {
+      const base = currentRows;
+      const baseStats = statsOf(base);
+      const sel = brushedIds ? base.filter((r) => brushedIds.includes(r.id)) : base;
+      const s = statsOf(sel);
+      const active = Boolean(brushedIds && brushedIds.length);
+
+      document.getElementById('statSub').textContent = active
+        ? `刷选命中 ${s.n.toLocaleString()} 款，占当前可见样本的 ${((s.n / Math.max(1, base.length)) * 100).toFixed(1)}%。`
+        : '尚未刷选，下面展示当前可见样本的整体画像。';
+
+      document.getElementById('kCount').textContent = s.n.toLocaleString();
+      document.getElementById('kShare').textContent = active
+        ? `占可见 ${((s.n / Math.max(1, base.length)) * 100).toFixed(1)}%` : `可见 ${base.length.toLocaleString()} 款`;
+      document.getElementById('kPrice').textContent = s.medianPrice == null ? '—' : `$${s.medianPrice.toFixed(2)}`;
+      document.getElementById('kPriceD').textContent = active ? pctDelta(s.medianPrice, baseStats.medianPrice) : '全体可见样本';
+      document.getElementById('kFree').textContent = `${(s.freeShare * 100).toFixed(1)}%`;
+      document.getElementById('kPct').textContent = s.medianPct == null ? '—' : `${Math.round(s.medianPct)}%`;
+      document.getElementById('kPctD').textContent = active && s.medianPct != null
+        ? `${(s.medianPct - baseStats.medianPct >= 0 ? '+' : '')}${(s.medianPct - baseStats.medianPct).toFixed(1)} 个百分点`
+        : '缺失样本不参与';
+      document.getElementById('kRev').textContent = fmtCompact(s.medianRev);
+      document.getElementById('kRevD').textContent = active ? pctDelta(s.medianRev, baseStats.medianRev) : '中位数';
+      document.getElementById('kOwn').textContent = fmtCompact(s.medianOwn);
+
+      // 类型构成
+      const counts = d3.rollups(sel, (v) => v.length, (d) => d.genre).sort((a, b) => b[1] - a[1]);
+      const bars = document.getElementById('genreBars');
+      bars.innerHTML = '';
+      const max = counts.length ? counts[0][1] / Math.max(1, sel.length) : 1;
+      counts.slice(0, 5).forEach(([g, n]) => {
+        const share = n / Math.max(1, sel.length);
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `<span>${g}</span>
+          <span class="track"><span class="fill" style="width:${Math.max(2, (share / max) * 100)}%;background:${GENRE_COLORS[g] || '#94a3b8'}"></span></span>
+          <span class="num">${(share * 100).toFixed(1)}%</span>`;
+        bars.appendChild(row);
+      });
+
+      // 自动读数
+      const read = document.getElementById('reading');
+      if (!active) {
+        read.innerHTML = `当前可见 <strong>${base.length.toLocaleString()}</strong> 款：中位价格 <strong>$${
+          baseStats.medianPrice?.toFixed(2) ?? '—'}</strong>、免费 <strong>${(baseStats.freeShare * 100).toFixed(1)}%</strong>、
+          中位好评率 <strong>${baseStats.medianPct == null ? '—' : Math.round(baseStats.medianPct) + '%'}</strong>、
+          中位评论 <strong>${fmtCompact(baseStats.medianRev)}</strong>。拖动任一轴刷选框后，这里会给出与整体的对比。`;
+        return;
+      }
+      const top = counts.slice(0, 3).map(([g, n]) => `${g} ${((n / sel.length) * 100).toFixed(1)}%`).join('、');
+      const baseTop = d3.rollups(base, (v) => v.length, (d) => d.genre).sort((a, b) => b[1] - a[1]).slice(0, 3)
+        .map(([g, n]) => `${g} ${((n / base.length) * 100).toFixed(1)}%`).join('、');
+      const priceDiff = s.medianPrice != null && baseStats.medianPrice
+        ? (s.medianPrice / baseStats.medianPrice - 1) * 100 : null;
+      const priceTxt = priceDiff == null
+        ? '中位价格缺失'
+        : Math.abs(priceDiff) < 1
+          ? `中位价格 $${s.medianPrice.toFixed(2)}（与整体 $${baseStats.medianPrice.toFixed(2)} 基本持平）`
+          : `中位价格 $${s.medianPrice.toFixed(2)}（整体 $${baseStats.medianPrice.toFixed(2)}，${priceDiff > 0 ? '高' : '低'} ${Math.abs(priceDiff).toFixed(0)}%）`;
+      const ratingTxt = s.medianPct != null && baseStats.medianPct != null
+        ? `中位好评率 ${Math.round(s.medianPct)}%（整体 ${Math.round(baseStats.medianPct)}%，差 ${(s.medianPct - baseStats.medianPct >= 0 ? '+' : '')}${(s.medianPct - baseStats.medianPct).toFixed(1)} 个百分点）`
+        : '好评率缺失样本较多';
+      read.innerHTML = `刷选群体：${priceTxt}；${ratingTxt}；中位评论 ${fmtCompact(s.medianRev)}（整体 ${fmtCompact(baseStats.medianRev)}）。<br>
+        类型构成：<strong>${top}</strong>；当前可见样本整体为 ${baseTop}。`;
+    }
+
+    // ---------- 详情 ----------
+    function showDetail(id) {
+      const r = allRows.find((d) => d.id === id);
+      const box = document.getElementById('detail');
+      if (!r) return;
+      box.innerHTML = `<h2>游戏档案</h2>
+        <div class="name">${escapeHtml(r.name)}</div>
+        <div class="genre" style="background:${GENRE_COLORS[r.genre] || '#94a3b8'}">${r.genre}</div>
+        ${kv('发行年份', r.year ?? '缺失')}
+        ${kv('价格', r.price == null ? '缺失' : `$${r.price.toFixed(2)}`)}
+        ${kv('好评率', r.pct_pos == null ? '缺失' : `${r.pct_pos}%`)}
+        ${kv('评论总数', r.num_reviews == null ? '缺失' : r.num_reviews.toLocaleString())}
+        ${kv('拥有量中值', r.owners_mid == null ? '缺失' : r.owners_mid.toLocaleString())}
+        ${kv('平均游玩时长', r.playtime == null ? '缺失' : `${r.playtime.toLocaleString()} 分钟`)}
+        ${kv('峰值同时在线', r.peak_ccu == null ? '缺失' : r.peak_ccu.toLocaleString())}
+        <div class="notes">appid ${r.id} · 点击折线可切换档案</div>`;
+    }
+    function kv(k, v) { return `<div class="kv"><span>${k}</span><b>${v}</b></div>`; }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---------- 控件 ----------
+    fGenre.addEventListener('change', () => { state.genre = fGenre.value; refresh(); });
+    document.getElementById('fPrice').addEventListener('input', (e) => { state.priceMax = Number(e.target.value); refresh(); });
+    document.getElementById('fYear').addEventListener('input', (e) => { state.yearMin = Number(e.target.value); refresh(); });
+    document.getElementById('fSearch').addEventListener('input', (e) => { state.search = e.target.value; refresh(); });
+    document.getElementById('fReset').addEventListener('click', () => {
+      state.genre = 'all'; state.priceMax = 70; state.yearMin = 1997; state.search = '';
+      fGenre.value = 'all'; document.getElementById('fPrice').value = 70;
+      document.getElementById('fYear').value = 1997; document.getElementById('fSearch').value = '';
+      refresh();
+    });
+
+    document.querySelectorAll('[data-axis]').forEach((b) => b.addEventListener('change', () => {
+      chart.setAxes(currentAxes());
+      document.getElementById('fOrder').value = 'default';
+      brushedIds = null;
+      chart.setSelection([]);
+      updateStats();
+    }));
+    document.getElementById('fOrder').addEventListener('change', (e) => {
+      if (e.target.value === 'rank') {
+        const ranked = chart.rankAxes();
+        console.info('[V5] η² 排序：', ranked.map((s) => `${AXIS_DEFS[s.key].short} ${s.eta2.toFixed(3)}`).join(' | '));
+      } else {
+        chart.setAxes(currentAxes());
+      }
+      brushedIds = null;
+      chart.setSelection([]);
+      updateStats();
+    });
+    document.getElementById('fColor').addEventListener('change', (e) => chart.setColorMode(e.target.value));
+    document.getElementById('fClear').addEventListener('click', () => {
+      chart.clearBrushes(false);
+      brushedIds = null;
+      chart.setSelection([]);
+      updateStats();
+    });
+    document.getElementById('fExport').addEventListener('click', () => {
+      const rows = brushedIds ? currentRows.filter((r) => brushedIds.includes(r.id)) : currentRows;
+      downloadCsv(rows, brushedIds ? `V5_刷选清单_${rows.length}.csv` : `V5_当前可见_${rows.length}.csv`);
+    });
+
+    function downloadCsv(rows, filename) {
+      const header = ['appid', 'name', 'genre', 'price', 'year', 'pct_pos', 'num_reviews', 'owners_mid', 'playtime', 'peak_ccu'];
+      const lines = [header.join(',')].concat(rows.map((r) => header.map((k) => {
+        const v = k === 'appid' ? r.id : r[k];
+        return v == null ? '' : `"${String(v).replace(/"/g, '""')}"`;
+      }).join(',')));
+      const blob = new Blob([`\ufeff${lines.join('\n')}`], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    refresh();
+    window.__v5 = { chart, allRows, visibleRows, state };
+  </script>
+</body>
+</html>

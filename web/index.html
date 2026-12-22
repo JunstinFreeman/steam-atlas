@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d15">
+  <meta name="description" content="STEAM ATLAS · Steam 游戏生态地图：以 2,420 款样本游戏与标签相似网络，探索游戏类型之间的边界。">
+  <title>STEAM ATLAS · Steam 游戏生态地图</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/m3.css">
+  <link rel="stylesheet" href="css/m4.css">
+  <script src="lib/d3.v7.min.js"></script>
+  <script src="lib/echarts.min.js"></script>
+</head>
+<body>
+  <div class="cover-wall" aria-hidden="true"></div>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+  <div class="noise"></div>
+
+  <div id="appStatus" class="app-status" role="status" aria-live="polite" hidden></div>
+
+  <header class="topbar">
+    <a class="brand" href="#network" id="brandHome" aria-label="Steam Atlas 首页">
+      <span class="brand-mark"><span></span><span></span><span></span></span>
+      <span class="brand-name">STEAM<span>ATLAS</span></span>
+    </a>
+    <div class="topbar-divider"></div>
+    <div class="top-context">
+      <span class="eyebrow">INTERACTIVE DATA EXPLORER</span>
+      <span class="top-context-title">Steam 游戏生态地图 · 游戏类型之间的边界在哪里？</span>
+    </div>
+    <div class="topbar-actions">
+      <label class="search-box" for="ctrlSearch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="ctrlSearch" type="search" placeholder="搜索游戏…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+      <button class="icon-button" id="filterBtn" type="button" aria-label="打开筛选器" aria-expanded="false" title="筛选器">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4"></path><circle cx="8" cy="6" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="12" cy="18" r="1.5"></circle></svg>
+      </button>
+      <span class="live-status"><i></i> LIVE DATA</span>
+    </div>
+  </header>
+
+  <section class="filter-popover" id="filterPopover" aria-label="全局数据筛选器" aria-hidden="true">
+    <div class="popover-head">
+      <div><span class="eyebrow">GLOBAL FILTERS</span><h3>探索条件</h3></div>
+      <button class="subtle-close" id="filterClose" type="button" aria-label="关闭筛选器">×</button>
+    </div>
+    <label class="control-field">游戏类型
+      <select id="ctrlGenre">
+        <option value="all">全部类型</option>
+        <option>Action</option><option>Adventure</option><option>RPG</option>
+        <option>Strategy</option><option>Simulation</option><option>Casual</option>
+        <option>Sports</option><option>Racing</option>
+        <option>Massively Multiplayer</option><option>Free To Play</option>
+        <option>Early Access</option>
+      </select>
+    </label>
+    <label class="control-field">最高价格 <strong>$<span id="ctrlPriceLbl">70</span></strong>
+      <input id="ctrlPrice" type="range" min="0" max="70" value="70" step="1">
+      <span class="range-ends"><span>免费</span><span>$70+</span></span>
+    </label>
+    <label class="control-field">发行年份起点 <strong><span id="ctrlYearLbl">1997</span></strong>
+      <input id="ctrlYear" type="range" min="1997" max="2025" value="1997" step="1">
+      <span class="range-ends"><span>1997</span><span>2025</span></span>
+    </label>
+    <button id="ctrlReset" class="reset-button" type="button">重置全部条件 <span>↺</span></button>
+  </section>
+
+  <main class="visual-stage" id="visualStage">
+    <div class="stage-orbit orbit-one"></div>
+    <div class="stage-orbit orbit-two"></div>
+    <div class="stage-index"><span class="stage-index-dot"></span> ECOSYSTEM / <span id="stageIndex">01</span></div>
+
+    <!-- ============ V1 游戏关系网络 ============ -->
+    <section class="view-panel is-active" data-view="network" aria-label="游戏生态关系网络">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>01</span> / NETWORK</div>
+          <h1>The Game Universe<span class="heading-period">.</span></h1>
+          <p>2,420 款样本游戏为节点，共享标签构成 12,131 条相似边；颜色代表主类型，紧邻关系代表玩法相近。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>关系网络</strong><span>FORCE-DIRECTED GRAPH</span></div>
+      </div>
+      <div class="chart-shell network-shell">
+        <div class="chart-topline">
+          <span><i class="legend-dot cyan"></i> 游戏节点</span>
+          <span><i class="legend-line"></i> 标签关联</span>
+          <span class="chart-hint">拖动节点 · 滚轮缩放 · 点击查看详情</span>
+        </div>
+        <div class="chart-screen"><div id="viewNetwork" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ V2 类型共现热力图 ============ -->
+    <section class="view-panel" data-view="heatmap" aria-label="游戏类型共现热力图" aria-hidden="true">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>02</span> / HEATMAP</div>
+          <h1>Genre Intersection<span class="heading-period">.</span></h1>
+          <p>全量 85,829 款游戏中，11 个核心类型两两共现的规模与余弦相似度。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>类型交汇</strong><span>CO-OCCURRENCE MATRIX</span></div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-topline">
+          <span><i class="legend-dot orange"></i> 余弦相似度 S</span>
+          <span class="chart-hint">悬停查看类型组合 · 点击单元格聚焦类型</span>
+        </div>
+        <div class="chart-screen"><div id="viewHeatmap" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ V3 类型网络·边绑定 ============ -->
+    <section class="view-panel" data-view="genreNetwork" aria-label="游戏类型关系网络" aria-hidden="true">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>03</span> / CONNECTIONS</div>
+          <h1>Genre Connections<span class="heading-period">.</span></h1>
+          <p>从全量共现强度抽象出 11 个类型的关系网络，Holten 层次边绑定让类型之间的桥梁一目了然。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>类型关系</strong><span>HOLTEN BUNDLED NETWORK</span></div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-topline">
+          <span><i class="legend-dot blue"></i> 游戏类型</span>
+          <span><i class="legend-line"></i> 共现关系</span>
+          <span class="chart-hint">点击类型节点，聚焦其相邻类型</span>
+        </div>
+        <div class="chart-screen"><div id="viewGenreNetwork" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ V4 类型演化主题流 ============ -->
+    <section class="view-panel" data-view="stream" aria-label="游戏类型时间演化主题流" aria-hidden="true">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>04</span> / EVOLUTION</div>
+          <h1>Genre Evolution<span class="heading-period">.</span></h1>
+          <p>1997–2025 年各类型新发行数量（全量口径）；2025 年仅含 1–3 月，不可与完整年份直接比较。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>时间演化</strong><span>ANNUAL RELEASES 1997–2025</span></div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-topline">
+          <span><i class="legend-dot purple"></i> 每年新发行</span>
+          <span class="chart-hint">悬停查看年度构成 · 点击类型按钮聚焦</span>
+        </div>
+        <div class="chart-screen"><div id="viewStream" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ V5 多维平行坐标 ============ -->
+    <section class="view-panel" data-view="parallel" aria-label="游戏多维属性平行坐标" aria-hidden="true">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>05</span> / DIMENSIONS</div>
+          <h1>Beyond Dimensions<span class="heading-period">.</span></h1>
+          <p>2,420 款游戏 × 7 个数值维度（价格 / 年份 / 好评率 / 评论 / 拥有量 / 在线 / 时长）；刷选只做高亮，不改变可见性口径。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>多维比较</strong><span>7 DIMENSIONS · AXIS BRUSH</span></div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-topline">
+          <span><i class="legend-line strong"></i> 单条折线＝一款游戏</span>
+          <span class="chart-hint">拖动坐标轴刷选框 · 色带可切换主类型 / 好评率</span>
+        </div>
+        <div class="chart-screen"><div id="viewParallel" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <!-- ============ V6 MDS 布局对照 ============ -->
+    <section class="view-panel" data-view="mds" aria-label="游戏相似性二维地图" aria-hidden="true">
+      <div class="scene-heading">
+        <div>
+          <div class="scene-kicker"><span>06</span> / SIMILARITY</div>
+          <h1>Game Similarity Space<span class="heading-period">.</span></h1>
+          <p>Jaccard 距离经经典 MDS + SMACOF 投影到二维；圆盘形态说明类型边界是渐变过渡，而非硬边界。</p>
+        </div>
+        <div class="scene-side-note"><span class="side-note-label">CURRENT LENS</span><strong>相似性空间</strong><span>JACCARD + SMACOF · STRESS 0.387</span></div>
+      </div>
+      <div class="chart-shell">
+        <div class="chart-topline">
+          <span><i class="legend-dot cyan"></i> 点大小＝评论热度</span>
+          <span class="chart-hint">滚轮缩放 · 悬停查看 · 点击打开游戏档案</span>
+        </div>
+        <div class="chart-screen"><div id="viewMds" class="view chart-area"></div></div>
+      </div>
+    </section>
+
+    <div class="stage-footer">
+      <span>STEAM ATLAS <b>·</b> EXPLORE BEYOND GENRES</span>
+      <span class="stage-links">
+        <a href="m3.html">V1/V3 演示 ↗</a>
+        <a href="m4.html">V2/V4/V6 演示 ↗</a>
+        <a href="v5.html">V5 演示 ↗</a>
+      </span>
+      <span id="stageFootCount">正在载入数据…</span>
+    </div>
+  </main>
+
+  <nav class="view-dock" id="viewDock" aria-label="可视化场景导航">
+    <button class="dock-item is-active" data-target="network" type="button" aria-current="page"><span class="dock-number">01</span><span class="dock-icon">⌘</span><span class="dock-label">游戏宇宙</span><span class="dock-indicator"></span></button>
+    <button class="dock-item" data-target="heatmap" type="button"><span class="dock-number">02</span><span class="dock-icon">▦</span><span class="dock-label">类型交汇</span><span class="dock-indicator"></span></button>
+    <button class="dock-item" data-target="genreNetwork" type="button"><span class="dock-number">03</span><span class="dock-icon">◉</span><span class="dock-label">类型关系</span><span class="dock-indicator"></span></button>
+    <button class="dock-item" data-target="stream" type="button"><span class="dock-number">04</span><span class="dock-icon">∿</span><span class="dock-label">时间演化</span><span class="dock-indicator"></span></button>
+    <button class="dock-item" data-target="parallel" type="button"><span class="dock-number">05</span><span class="dock-icon">≋</span><span class="dock-label">多维比较</span><span class="dock-indicator"></span></button>
+    <button class="dock-item" data-target="mds" type="button"><span class="dock-number">06</span><span class="dock-icon">⠿</span><span class="dock-label">相似地图</span><span class="dock-indicator"></span></button>
+    <div class="dock-progress"><span id="dockProgress"></span></div>
+  </nav>
+
+  <aside class="detail-drawer" id="detailDrawer" aria-hidden="true">
+    <div class="drawer-top"><span class="eyebrow">GAME PROFILE</span><button class="subtle-close" id="detailClose" type="button" aria-label="关闭详情">×</button></div>
+    <div class="drawer-art"><div class="art-grid"></div><span id="detailInitials">ST</span><i>STEAM ATLAS</i></div>
+    <div class="drawer-content">
+      <span class="detail-kicker" id="detailGenre">—</span>
+      <h2 id="detailName">—</h2>
+      <p id="detailDescription">—</p>
+      <div class="detail-stats">
+        <div><span>发行年份</span><strong id="detailYear">—</strong></div>
+        <div><span>价格</span><strong id="detailPrice">—</strong></div>
+        <div><span>好评率</span><strong id="detailRating">—</strong></div>
+        <div><span>评论数量</span><strong id="detailReviews">—</strong></div>
+      </div>
+      <div class="detail-tags-label">关联标签</div>
+      <div class="detail-tags" id="detailTags"></div>
+    </div>
+    <div class="drawer-bottom"><span>STEAM SAMPLE · 2,420</span><span id="detailId">APP / —</span></div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="demo-watermark"><span></span> REAL DATA · KAGGLE STEAM 2025-03</div>
+
+  <script type="module">
+    // ================= 集成引导（M1） =================
+    // 外壳交互（场景切换 / 筛选浮层 / 详情抽屉）为 mock 设计语言；
+    // 六个视图模块、store、dataLoader 保持原实现不变（视图懒初始化，避免隐藏容器尺寸为 0）。
+    import { createStore, INITIAL_STATE } from './js/store.js';
+    import { loadAll, visibleNodes } from './js/dataLoader.js';
+    import viewNetwork from './js/network.js';
+    import viewHeatmap from './js/heatmap.js';
+    import viewGenreNetwork from './js/genreNetwork.js';
+    import viewStream from './js/stream.js';
+    import viewParallel from './js/parallel.js';
+    import viewMds from './js/mds.js';
+
+    const VIEW_ORDER = ['network', 'heatmap', 'genreNetwork', 'stream', 'parallel', 'mds'];
+    const VIEW_MODULES = {
+      network: { id: 'viewNetwork', mod: viewNetwork },
+      heatmap: { id: 'viewHeatmap', mod: viewHeatmap },
+      genreNetwork: { id: 'viewGenreNetwork', mod: viewGenreNetwork },
+      stream: { id: 'viewStream', mod: viewStream },
+      parallel: { id: 'viewParallel', mod: viewParallel },
+      mds: { id: 'viewMds', mod: viewMds },
+    };
+
+    const store = createStore(INITIAL_STATE);
+    window.__store = store; // 调试用
+
+    const el = (id) => document.getElementById(id);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const ctrl = {
+      genre: el('ctrlGenre'),
+      price: el('ctrlPrice'),
+      priceLbl: el('ctrlPriceLbl'),
+      year: el('ctrlYear'),
+      yearLbl: el('ctrlYearLbl'),
+      search: el('ctrlSearch'),
+      reset: el('ctrlReset'),
+      status: el('appStatus'),
+      filterBtn: el('filterBtn'),
+      filterPopover: el('filterPopover'),
+      filterClose: el('filterClose'),
+      drawer: el('detailDrawer'),
+      drawerBackdrop: el('drawerBackdrop'),
+      toast: el('toast'),
+    };
+
+    const FILTER_DEFAULTS = { ...INITIAL_STATE.filters };
+    const debounce = (fn, wait) => {
+      let timer = 0;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), wait);
+      };
+    };
+
+    /* ---------------- 筛选控件 ---------------- */
+    const paintRanges = () => {
+      const price = Number(ctrl.price.value) / 70 * 100;
+      ctrl.price.style.background = `linear-gradient(90deg, #5ce0ca ${price}%, rgba(112,137,159,.22) ${price}%)`;
+      const year = (Number(ctrl.year.value) - 1997) / 28 * 100;
+      ctrl.year.style.background = `linear-gradient(90deg, #5ce0ca ${year}%, rgba(112,137,159,.22) ${year}%)`;
+    };
+    const syncWidgets = (filters) => {
+      ctrl.genre.value = filters.genre;
+      ctrl.price.value = String(filters.priceMax);
+      ctrl.priceLbl.textContent = filters.priceMax;
+      ctrl.year.value = String(filters.yearMin);
+      ctrl.yearLbl.textContent = filters.yearMin;
+      if (ctrl.search.value !== filters.search) ctrl.search.value = filters.search;
+      paintRanges();
+    };
+    syncWidgets(INITIAL_STATE.filters);
+
+    // state → 控件回写：其它视图点击类型（V2/V3/V4/V5/V6）后顶部筛选同步
+    let widgetFilters = INITIAL_STATE.filters;
+    store.subscribe((state) => {
+      if (state.filters !== widgetFilters) {
+        widgetFilters = state.filters;
+        syncWidgets(state.filters);
+      }
+    });
+
+    const applyPrice = debounce((value) => store.setFilters({ priceMax: value }), 80);
+    const applyYear = debounce((value) => store.setFilters({ yearMin: value }), 80);
+    const applySearch = debounce((value) => store.setFilters({ search: value }), 250);
+
+    ctrl.genre.addEventListener('change', () => store.setFilters({ genre: ctrl.genre.value }));
+    ctrl.price.addEventListener('input', (event) => {
+      ctrl.priceLbl.textContent = event.target.value;
+      paintRanges();
+      applyPrice(Number(event.target.value));
+    });
+    ctrl.year.addEventListener('input', (event) => {
+      ctrl.yearLbl.textContent = event.target.value;
+      paintRanges();
+      applyYear(Number(event.target.value));
+    });
+    ctrl.search.addEventListener('input', (event) => applySearch(event.target.value));
+    ctrl.search.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        event.currentTarget.value = '';
+        store.setFilters({ search: '' });
+      }
+    });
+    ctrl.reset.addEventListener('click', () => {
+      store.setFilters({ ...FILTER_DEFAULTS });
+      syncWidgets(FILTER_DEFAULTS);
+      setPopover(false);
+      showToast('探索条件已重置');
+    });
+
+    /* ---------------- 筛选浮层 ---------------- */
+    const setPopover = (open) => {
+      ctrl.filterPopover.classList.toggle('is-open', open);
+      ctrl.filterPopover.setAttribute('aria-hidden', String(!open));
+      ctrl.filterBtn.setAttribute('aria-expanded', String(open));
+    };
+    ctrl.filterBtn.addEventListener('click', () => setPopover(!ctrl.filterPopover.classList.contains('is-open')));
+    ctrl.filterClose.addEventListener('click', () => setPopover(false));
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target;
+      if (!ctrl.filterPopover.contains(target) && !ctrl.filterBtn.contains(target)) setPopover(false);
+    });
+
+    /* ---------------- 状态横幅与提示 ---------------- */
+    const showStatus = (text, isError = false) => {
+      ctrl.status.hidden = !text;
+      ctrl.status.textContent = text || '';
+      ctrl.status.classList.toggle('is-error', isError);
+    };
+    let toastTimer = 0;
+    const showToast = (message) => {
+      ctrl.toast.textContent = message;
+      ctrl.toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => ctrl.toast.classList.remove('is-visible'), 2300);
+    };
+
+    /* ---------------- 场景切换与懒初始化 ---------------- */
+    let activeView = VIEW_ORDER.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'network';
+    const initialized = new Set();
+
+    const initView = (key) => {
+      if (initialized.has(key)) return;
+      const entry = VIEW_MODULES[key];
+      if (!entry) return;
+      const container = el(entry.id);
+      if (!container) return;
+      try {
+        entry.mod.init(container, store);
+        initialized.add(key);
+      } catch (err) {
+        console.error(`[boot] 视图 ${key} 初始化失败（已隔离，不影响其它视图）：`, err);
+        container.innerHTML = `<div class="view-error">视图初始化失败：${err.message || '未知错误'}</div>`;
+      }
+    };
+
+    const syncChrome = () => {
+      const index = VIEW_ORDER.indexOf(activeView);
+      el('stageIndex').textContent = String(index + 1).padStart(2, '0');
+      el('dockProgress').style.width = `${((index + 1) / VIEW_ORDER.length) * 100}%`;
+    };
+
+    const activateView = (key, { updateHash = true } = {}) => {
+      if (!VIEW_ORDER.includes(key)) return;
+      const next = document.querySelector(`.view-panel[data-view="${key}"]`);
+      if (!next) return;
+      const current = document.querySelector('.view-panel.is-active');
+      if (next === current) {
+        activeView = key;
+        if (key === 'network') hideDrawer();
+        syncChrome();
+        initView(key);
+        return;
+      }
+      if (current) {
+        current.classList.remove('is-active');
+        current.setAttribute('aria-hidden', 'true');
+      }
+      $$('.view-panel').forEach((panel) => {
+        if (panel !== next) {
+          panel.classList.remove('is-active', 'is-leaving');
+          panel.setAttribute('aria-hidden', 'true');
+        }
+      });
+      next.classList.add('is-active');
+      next.setAttribute('aria-hidden', 'false');
+      $$('.dock-item').forEach((button) => {
+        const active = button.dataset.target === key;
+        button.classList.toggle('is-active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+      activeView = key;
+      // V1「游戏宇宙」自带详情面板，进入时收起全局档案抽屉
+      if (key === 'network') hideDrawer();
+      syncChrome();
+      initView(key);
+      // 视图在可见容器中初始化后，再推一次 resize（ECharts 等需要测量尺寸）
+      requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))));
+      if (updateHash) history.replaceState(null, '', `#${key}`);
+    };
+
+    $$('.dock-item').forEach((button) => {
+      button.addEventListener('click', () => activateView(button.dataset.target));
+    });
+    el('brandHome').addEventListener('click', (event) => {
+      event.preventDefault();
+      activateView('network');
+    });
+
+    /* ---------------- 舞台页脚 ---------------- */
+    let footerData = null;
+    let footerFilters = null;
+    const updateFooter = (state) => {
+      if (state.data === footerData && state.filters === footerFilters) return;
+      footerData = state.data;
+      footerFilters = state.filters;
+      const total = state.data?.nodes?.length ?? 0;
+      const visible = state.data ? visibleNodes(state).length : 0;
+      el('stageFootCount').textContent = total
+        ? `${visible.toLocaleString()} / ${total.toLocaleString()} 款游戏`
+        : '正在载入数据…';
+    };
+
+    /* ---------------- 游戏详情抽屉 ---------------- */
+    let descriptionMap = null;
+    const loadDescriptions = () => {
+      descriptionMap ??= fetch('./game_descriptions.json')
+        .then((response) => (response.ok ? response.json() : {}))
+        .catch(() => ({}));
+      return descriptionMap;
+    };
+    const fmtReviews = (n) => {
+      if (n == null) return '暂无数据';
+      return n >= 1000 ? `${(n / 1000).toFixed(1)}K` : String(n);
+    };
+    const initialsOf = (name) => (name || 'STEAM')
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0] || '')
+      .join('')
+      .toUpperCase();
+
+    let drawnSelected;
+    function hideDrawer() {
+      ctrl.drawer.classList.remove('is-open');
+      ctrl.drawer.setAttribute('aria-hidden', 'true');
+      ctrl.drawerBackdrop.classList.remove('is-visible');
+    }
+    function closeDrawer() {
+      hideDrawer();
+      if (store.get().selected) store.set({ selected: null });
+    }
+    const updateDrawer = (state) => {
+      if (state.selected === drawnSelected) return;
+      drawnSelected = state.selected;
+      // V1「游戏宇宙」不使用全局档案抽屉：点击节点只更新 V1 自带的详情面板；
+      // 其它场景（V5 折线、V6 散点）的点击才打开 GAME PROFILE。
+      if (activeView === 'network') {
+        hideDrawer();
+        return;
+      }
+      const node = state.selected ? state.data?.nodesById?.get(state.selected) : null;
+      if (!node) {
+        hideDrawer();
+        return;
+      }
+      el('detailName').textContent = node.name;
+      el('detailInitials').textContent = initialsOf(node.name);
+      el('detailGenre').textContent = String(node.genre || '—').toUpperCase();
+      el('detailYear').textContent = node.year == null ? '暂无数据' : String(node.year);
+      el('detailPrice').textContent = node.price === 0 ? 'FREE' : `$${Number(node.price).toFixed(2)}`;
+      el('detailRating').textContent = node.pct_pos == null ? '暂无数据' : `${node.pct_pos}%`;
+      el('detailReviews').textContent = fmtReviews(node.num_reviews);
+      el('detailId').textContent = `APP / ${node.id}`;
+      const tagsBox = el('detailTags');
+      tagsBox.replaceChildren();
+      for (const tag of (node.tags || []).slice(0, 8)) {
+        const chip = document.createElement('span');
+        chip.textContent = tag;
+        tagsBox.appendChild(chip);
+      }
+      const description = el('detailDescription');
+      description.textContent = '正在读取游戏简介…';
+      loadDescriptions().then((map) => {
+        if (drawnSelected !== node.id) return;
+        description.textContent = map[node.id] || '源数据未收录简介，可查看 Steam 商店页。';
+      });
+      ctrl.drawer.classList.add('is-open');
+      ctrl.drawer.setAttribute('aria-hidden', 'false');
+      ctrl.drawerBackdrop.classList.add('is-visible');
+    };
+    el('detailClose').addEventListener('click', closeDrawer);
+    ctrl.drawerBackdrop.addEventListener('click', closeDrawer);
+
+    /* ---------------- 键盘快捷键 ---------------- */
+    document.addEventListener('keydown', (event) => {
+      const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+      if (event.key === '/' && !typing) {
+        event.preventDefault();
+        ctrl.search.focus();
+        return;
+      }
+      if (event.key === 'Escape') {
+        setPopover(false);
+        if (ctrl.drawer.classList.contains('is-open')) closeDrawer();
+        return;
+      }
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !typing) {
+        event.preventDefault();
+        const offset = event.key === 'ArrowRight' ? 1 : -1;
+        const index = VIEW_ORDER.indexOf(activeView);
+        activateView(VIEW_ORDER[(index + offset + VIEW_ORDER.length) % VIEW_ORDER.length]);
+      }
+    });
+
+    /* ---------------- 订阅与启动 ---------------- */
+    store.subscribe((state) => {
+      updateFooter(state);
+      updateDrawer(state);
+    });
+
+    // 初始场景与 HTML 标记对齐（支持 #heatmap 这类直达链接）
+    if (activeView !== 'network') {
+      $$('.view-panel').forEach((panel) => {
+        const matches = panel.dataset.view === activeView;
+        panel.classList.toggle('is-active', matches);
+        panel.setAttribute('aria-hidden', String(!matches));
+      });
+      $$('.dock-item').forEach((button) => {
+        const matches = button.dataset.target === activeView;
+        button.classList.toggle('is-active', matches);
+        if (matches) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    syncChrome();
+    updateFooter(store.get());
+
+    store.set({ status: 'loading' });
+    showStatus('正在加载数据…');
+    try {
+      const data = await loadAll();
+      store.set({ data, status: 'ready', error: null });
+      showStatus('');
+      initView(activeView);
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      showToast('数据已载入 · 六种视图可自由切换');
+    } catch (err) {
+      const message = err?.message ?? String(err);
+      console.error('[boot] 数据加载失败：', err);
+      store.set({ status: 'error', error: message });
+      showStatus(`数据加载失败：${message}`, true);
+    }
+  </script>
+</body>
+</html>

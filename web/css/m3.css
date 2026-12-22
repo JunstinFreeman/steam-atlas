@@ -1,0 +1,59 @@
+/* 成员三视图样式，隔离于其他成员的图表。 */
+.m3-network, .m3-genre-network { color: #26354b; font-size: 12px; }
+.m3-toolbar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0; }
+.m3-toolbar label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.m3-toolbar output { min-width: 28px; color: #1d4ed8; font-variant-numeric: tabular-nums; }
+.m3-toolbar input[type=range] { width: 90px; accent-color: #3b6c9e; }
+.m3-network button, .m3-genre-network button { font: inherit; padding: 5px 9px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #334155; cursor: pointer; }
+.m3-network button:hover, .m3-genre-network button:hover { background: #f1f5f9; border-color: #94a3b8; }
+.m3-network button[aria-pressed=true], .m3-genre-network button[aria-pressed=true] { background: #e8f0fa; border-color: #4e79a7; color: #1e4d7c; }
+.m3-network button:disabled { opacity: .5; cursor: default; }
+.m3-network :focus-visible, .m3-genre-network :focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
+.m3-network-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin: 0 0 8px; color: #64748b; }
+.m3-summary { font-weight: 600; color: #334155; }
+.m3-network-body { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 12px; }
+.m3-stage { position: relative; width: 100%; height: 540px; min-width: 0; overflow: hidden; background: radial-gradient(ellipse at center, #fff, #f3f7fb); border: 1px solid #e2e8f0; border-radius: 8px; }
+.m3-stage canvas { display: block; cursor: grab; touch-action: none; }
+.m3-stage canvas { position: relative; z-index: 1; }
+.m3-game-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.m3-toolbar select { padding: 4px; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; color: #334155; font: inherit; }
+.m3-toolbar input[type=checkbox] { accent-color: #3b6c9e; }
+.m3-scope { font-size: 11px; }
+.m3-neighbors { margin: 10px 0; color: #475569; line-height: 1.8; }
+.m3-neighbors summary { cursor: pointer; }
+.m3-neighbor-info { padding: 8px 0; overflow-wrap: anywhere; }
+.m3-neighbor-info ul { padding-left: 20px; margin: 5px 0; }
+.m3-neighbor-info li { margin-bottom: 6px; }
+.m3-relations { width: 100%; border-collapse: collapse; font-size: 12px; margin: 8px 0 16px; }
+.m3-relations th { text-align: left; color: #64748b; font-weight: 500; }
+.m3-relations th, .m3-relations td { padding: 7px 5px; border-bottom: 1px solid #e2e8f0; }
+.m3-relations td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.m3-stage-hint { position: absolute; bottom: 9px; left: 10px; right: 10px; pointer-events: none; color: #64748b; font-size: 11px; }
+.m3-tooltip { position: absolute; pointer-events: none; max-width: 270px; padding: 8px 10px; border-radius: 6px; background: #0f172a; color: #fff; box-shadow: 0 4px 16px #0f172a24; overflow-wrap: anywhere; }
+.m3-empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; color: #64748b; pointer-events: none; }
+.m3-empty[hidden], .m3-tooltip[hidden] { display: none; }
+.m3-details { background: #f8fafc; padding: 14px; border-radius: 8px; border: 1px solid #e2e8f0; max-height: 540px; overflow: auto; overflow-wrap: anywhere; }
+.m3-details h3 { margin: 0 0 10px; color: #0f172a; font-size: 16px; line-height: 1.5; }
+.m3-details dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 10px; margin: 18px 0; }
+.m3-details dt { color: #64748b; } .m3-details dd { margin: 0; text-align: right; }
+.m3-details a { color: #1d4ed8; } .m3-tags { color: #64748b; line-height: 1.9; border-top: 1px solid #e2e8f0; padding-top: 12px; }
+.m3-locator { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.m3-locator input, .m3-locator select { font: inherit; border: 1px solid #cbd5e1; border-radius: 5px; background: #fff; padding: 6px; max-width: 100%; }
+.m3-locator input { width: 235px; } .m3-locator select { width: 260px; }
+.m3-legend { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0; }
+.m3-legend button { display: flex; align-items: center; gap: 6px; font-size: 11px; border-color: transparent; }
+.m3-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.m3-muted { color: #64748b; line-height: 1.8; margin: 4px 0 10px; }
+.m3-genre-network svg { display: block; width: 100%; max-width: 620px; margin: auto; background: #f8fafc; border-radius: 8px; }
+.m3-type-node { cursor: pointer; } .m3-type-node text { font-size: 12px; fill: #334155; }
+.m3-type-node:focus circle { stroke: #2563eb; stroke-width: 3px; }
+.m3-genre-info { min-height: 36px; line-height: 1.8; margin: 12px 0; }
+.m3-method { color: #64748b; font-size: 11px; line-height: 1.9; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+.m3-method summary { cursor: pointer; }
+@media (max-width: 760px) {
+  .m3-network-body { grid-template-columns: minmax(0, 1fr); }
+  .m3-stage { height: 420px; } .m3-details { max-height: 300px; }
+  .m3-locator input { width: 180px; } .m3-locator select { width: 200px; }
+  .m3-toolbar { gap: 10px; } .m3-toolbar input[type=range] { width: 74px; }
+}
+.m3-stage-hint, .m3-empty, .m3-tooltip { z-index: 2; }
