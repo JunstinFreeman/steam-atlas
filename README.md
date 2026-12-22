@@ -1,5 +1,7 @@
 # STEAM ATLAS · Steam 游戏生态地图（GitHub Pages 部署）
 
+**在线访问：<https://junstinfreeman.github.io/steam-atlas/web/>**
+
 本仓库仅包含可部署的静态站点：
 
 - `web/` —— 前端（V1–V6 六视图 + 三个成员演示页）
